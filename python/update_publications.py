@@ -5,7 +5,6 @@ Then, the bib will be converted to csv and then written to html
 """
 
 import pandas as pd
-from update_date import update_date
 from translate import translate
 from formatting import format_date, format_title, format_authors
 # from languages import translate
@@ -33,7 +32,7 @@ from CV_utils import write_csv_from_bib
 
 
 def reorder_publications(publications):
-    priority = publications.author.str.count("Ooka\*")
+    priority = publications.author.str.count(r"Ooka\*")
     priority += publications.author.str.startswith("Ooka")
     priority += 2*publications.journal.str.count("Nature")
     priority += 2*publications.journal.str.count("Science")
@@ -57,7 +56,7 @@ def write_publications_html(LANG, translate_dict):
     editorial = publications[publications["type"]=="Editorial"]
 
 
-    num_corresponding = publications["author"].str.contains("Ooka\*").sum() # Must write Ooka*+, not Ooka+*
+    num_corresponding = publications["author"].str.contains(r"Ooka\*").sum() # Must write Ooka*+, not Ooka+*
     num_first = publications["ID"].str.contains("Ooka").sum() + publications["author"].str.contains("Ooka+",regex=False).sum() + publications["author"].str.contains("Ooka*+",regex=False).sum()
     # out_html = f"<br>(Corresponding Author: {num_corresponding}, First Author: {num_first}, +: Dual First Author)<br>\n\n"
     out_html = ""
@@ -119,7 +118,7 @@ def write_publications_html(LANG, translate_dict):
         if pages == "": # it must have a URL
             out_html += f"\t\t<li>{authors} \"{title}\", <i>{journal}</i>, <b>{year}</b> (<a href={URL}>URL</a>).<br>\n\n"
     out_html += "\t</ol>\n\n"
-    out_html = out_html.replace("MoS$_2$", "MoS<sub>2</sub>").replace("CO$_2$", "CO<sub>2</sub>").replace("{\`e}","&egrave").replace("MnO$_2$", "MnO<sub>2</sub>")
+    out_html = out_html.replace("MoS$_2$", "MoS<sub>2</sub>").replace("CO$_2$", "CO<sub>2</sub>").replace(r"{\`e}","&egrave").replace("MnO$_2$", "MnO<sub>2</sub>")
     out_html = out_html.replace("--"," - ")
     out_html = out_html.replace("<i></i>, ","").replace(", .", ".")
     out_html = translate(out_html, LANG, translate_dict) 
@@ -128,6 +127,5 @@ def write_publications_html(LANG, translate_dict):
         original_html = f.read()
     original_contents = original_html.split("<!-- PAGE SPECIFICS -->")[1].split("<!-- END PAGE SPECIFICS -->")[0]
     new_html = original_html.replace(original_contents, out_html)
-    new_html = update_date(new_html)
     with open(f"../publications{LANG}.html", "w", encoding="utf-8") as f:
         f.write(new_html)

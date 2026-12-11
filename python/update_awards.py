@@ -1,7 +1,6 @@
 #%%
 import pandas as pd
 from formatting import format_date, format_notes
-from update_date import update_date
 def awards_df_to_html(LANG):
     df = pd.read_csv(f"../achievements/Awards{LANG}.csv")
     df = df.sort_values(by = "Date", ascending = False).fillna("")
@@ -25,5 +24,4 @@ def write_awards_html(LANG):
         original_contents = original_html.split("<!-- PAGE SPECIFICS -->\n")[1].split("<!-- END PAGE SPECIFICS-->")[0]
     with open(f"../awards{LANG}.html", "w", encoding="utf-8") as f:
         new_html = original_html.replace(original_contents, out_html)
-        new_html = update_date(new_html)
         f.write(new_html)

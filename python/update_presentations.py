@@ -1,6 +1,5 @@
 #%%
 import pandas as pd
-from update_date import update_date
 from formatting import format_date
 from translate import translate
 import datetime
@@ -51,5 +50,4 @@ def write_presentations_html(LANG, translate_dict):
         original_contents = original_html.split("<!-- PAGE SPECIFICS -->\n")[1].split("<!-- END PAGE SPECIFICS -->")[0]
     with open(f"../presentations{LANG}.html", "w", encoding="utf-8") as f:
         new_html = original_html.replace(original_contents, out_html)
-        new_html = update_date(new_html)
         f.write(new_html)
